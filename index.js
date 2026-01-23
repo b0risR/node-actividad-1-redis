@@ -18,48 +18,61 @@ app.use(express.json());
 // Middleware para mostrar en los headers el tiempo de respuesta de la solicitud 
 app.use(responseTime()); 
 
-// Endpoint para SET con opciones 
-app.post("/set", async (req, res) => { 
-    const { key, value, options } = req.body; 
+// Endpoint para SET
+app.post("/usuarios", async (req, res) => { 
+    const { id, nombre, correo } = req.body; 
     
     try{ 
-        await client.set(key, value, options); 
-        res. send(`La clave "${key}" se guardó con el valor "${value}".`); 
+        await client.mSet({ [id]: `{ nombre: ${nombre}, correo: ${correo} }` });
+        res.send(`El usuario con ID "${id}" se guardó con el nombre "${nombre}" y correo "${correo}".`); 
     } catch (err) { 
-        res.status(400).send(`Error al guardar la clave: ${err . message}`); 
+        res.status(400).send(`Error al guardar el usuario: ${err.message}`); 
     } 
-}); 
- 
+});
+
 // Endpoint para GET
-app.get("/get/:key", async (req, res) => { 
-    const { key } = req.params; 
- 
+app.get("/usuarios/:id", async (req, res) => { 
+    const { id } = req.params; 
+
     try {   
-        const value = await client.get(key); 
+        const value = await client.get(id); 
         if (value != null) { 
-            res.send(`Valor de la clave "${key} " : ${value}`); 
+            res.send(`Datos del usuario "${id}" : ${value}`); 
         } else { 
-            res.send(`La clave "${key}": no existe o es nula.`); 
+            res.send(`El usuario con ID "${id}": no existe o es nulo.`); 
         } 
     } catch (err) { 
-        res.status(400).send(`Error al obtener la clave: ${err.message}`); 
+        res.status(400).send(`Error al obtener el usuario: ${err.message}`); 
     } 
-}); 
+});
 
-// Endpoint para eliminar una clave 
-app.delete ("/delete/:key", async (req, res) => { 
-    const { key } = req.params; 
- 
+// Endpoint para PUT
+app.put("/usuarios/:id", async (req, res) => { 
+    const { id } = req.params; 
+    const { nombre, correo } = req.body; 
+    
+    try{ 
+        await client.mSet({ [id]: `{ nombre: ${nombre}, correo: ${correo} }` });
+        res.send(`El usuario con ID "${id}" se actualizó con el nombre "${nombre}" y correo "${correo}".`); 
+    } catch (err) { 
+        res.status(400).send(`Error al actualizar el usuario: ${err.message}`); 
+    } 
+});
+
+// Endpoint para eliminar un usuario
+app.delete("/usuarios/:id", async (req, res) => { 
+    const { id } = req.params; 
+
     try { 
-        const result = await client.del(key); 
+        const result = await client.del(id); 
  
         if (result  != 0) { 
-            res.send(`La clave "${key}" fue eliminada exitosamente.`); 
+            res.send(`El usuario con ID "${id}" fue eliminado exitosamente.`); 
         } else { 
-            res.send(`La clave "${key}" no existe.`) ; 
+            res.send(`El usuario con ID "${id}" no existe.`) ; 
         } 
     } catch (err) { 
-        res.status(400).send(`Error al eliminar la clave: ${err. message} ` ) ; 
+        res.status(400).send(`Error al eliminar el usuario: ${err.message} ` ) ; 
     } 
 }); 
 
