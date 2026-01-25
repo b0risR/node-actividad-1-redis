@@ -19,10 +19,13 @@ app.use(express.json());
 app.use(responseTime());
 
 // Ruta para agregar un nuevo usuario a Redis
+// El usuario se guardará como una cadena simple en formato JSON
 app.post("/usuarios", async (req, res) => { 
     const { id, nombre, correo } = req.body;
     try{ 
-        await client.mSet({ [id]: `{ nombre: ${nombre}, correo: ${correo} }` });
+        await client.mSet({ 
+            [id]: JSON.stringify({ "id": id, "nombre": nombre, "correo": correo }) 
+            });
         res.send(`El usuario con ID "${id}" se guardó con el nombre "${nombre}" y correo "${correo}".`);
     } catch (err) { 
         res.status(400).send(`Error al guardar el usuario: ${err.message}`);
@@ -45,11 +48,14 @@ app.get("/usuarios/:id", async (req, res) => {
 });
 
 // Ruta para actualizar la información de un usuario por su ID
+// El usuario se actualizará como una cadena simple en formato JSON
 app.put("/usuarios/:id", async (req, res) => { 
     const { id } = req.params; 
     const { nombre, correo } = req.body;
     try{ 
-        await client.mSet({ [id]: `{ nombre: ${nombre}, correo: ${correo} }` });
+        await client.mSet({ 
+            [id]: JSON.stringify({ "id": id, "nombre": nombre, "correo": correo }) 
+            });
         res.send(`El usuario con ID "${id}" se actualizó con el nombre "${nombre}" y correo "${correo}".`); 
     } catch (err) { 
         res.status(400).send(`Error al actualizar el usuario: ${err.message}`); 
